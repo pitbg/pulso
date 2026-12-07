@@ -20,17 +20,32 @@ Abre la [agenda](http://localhost:3000/), el [panel de administración](http://l
 
 ## Instalar en tu servidor
 
-Necesitas Docker con Compose, un dominio que apunte al servidor y los puertos 80 y 443 accesibles. Caddy gestiona HTTPS y PostgreSQL conserva los datos en un volumen de Docker.
+Necesitas Docker con Compose y un dominio que apunte al servidor. Puedes usar el Caddy incluido para gestionar HTTPS o conectar Pulso a tu propio proxy inverso. PostgreSQL conserva los datos en un volumen de Docker.
 
 1. Copia `.env.example` a `.env`.
 2. Pon tu dominio en `PULSO_DOMAIN`. Genera dos valores distintos con `openssl rand -hex 48` para `PULSO_SECRET_KEY` y `POSTGRES_PASSWORD`. Conserva el archivo en el servidor con acceso restringido.
 3. Rellena la configuración SMTP y la dirección `DEFAULT_FROM_EMAIL`. Si el proveedor usa TLS implícito en el puerto 465, pon `EMAIL_USE_TLS=0` y `EMAIL_USE_SSL=1`.
-4. Construye e inicia la aplicación. La primera puesta en marcha crea las tablas de PostgreSQL.
+4. Construye e inicia la aplicación con el comando correspondiente a tu configuración de HTTPS. La primera puesta en marcha crea las tablas de PostgreSQL.
+
+   **Caddy incluido**
 
    ```bash
    docker compose up -d --build --wait
    docker compose exec web python manage.py createsuperuser
    ```
+
+   Por defecto Caddy publica los puertos 80 y 443 del servidor. Puedes cambiarlos con `PULSO_HTTP_PORT` y `PULSO_HTTPS_PORT` en `.env`. Si los visitantes entran por un puerto HTTPS distinto de 443, pon el origen completo en `PULSO_PUBLIC_URL`, por ejemplo `https://entradas.ejemplo.es:8443`. Para emitir certificados automáticamente, la validación del dominio debe poder llegar a Caddy por los puertos públicos estándar.
+
+   **Proxy inverso existente**
+
+   ```bash
+   docker compose -f compose.yaml -f compose.proxy.yaml up -d --build --wait
+   docker compose -f compose.yaml -f compose.proxy.yaml exec web python manage.py createsuperuser
+   ```
+
+   Esta configuración deja HTTPS a tu proxy y publica Pulso en `http://127.0.0.1:8080`. Cambia `PULSO_PROXY_PORT` si ese puerto está ocupado. Configura tu proxy para conservar la cabecera `Host` pública y fijar `X-Forwarded-Proto` a `https` en el sitio HTTPS. Si el proxy corre en un contenedor, puedes usar `PULSO_PROXY_BIND` para escuchar en una dirección privada del host a la que solo pueda acceder ese proxy. `PULSO_DOMAIN` sigue siendo el dominio que ven los visitantes.
+
+   Usa ambos archivos `-f` también en los comandos de administración. Si ya tenías una instalación con Caddy, detenlo con `docker compose stop caddy` antes de cambiar de modo.
 
 5. Entra en `/admin/`. Crea primero un concierto y después las fechas y sus tipos de entrada. Publica el concierto y las fechas para mostrarlos en la agenda. Para cada tipo puedes definir su cupo, precio y periodo de venta. Los tipos comparten el aforo de la fecha.
 
@@ -53,7 +68,7 @@ Selecciona estos eventos en Stripe.
 - `refund.updated`
 - `refund.failed`
 
-Aplica los cambios con `docker compose up -d`. Verifica una compra de pago y su reembolso en una instalación de prueba. En producción, configura las claves y el destino del modo real. Stripe Checkout procesa el pago con tarjeta. Las plazas de una compra pendiente se reservan durante la sesión y se liberan cuando Stripe confirma la caducidad.
+Aplica los cambios volviendo a ejecutar `up -d` con los mismos archivos Compose que usas para arrancar Pulso. Verifica una compra de pago y su reembolso en una instalación de prueba. En producción, configura las claves y el destino del modo real. Stripe Checkout procesa el pago con tarjeta. Las plazas de una compra pendiente se reservan durante la sesión y se liberan cuando Stripe confirma la caducidad.
 
 ### Puerta y reembolsos
 

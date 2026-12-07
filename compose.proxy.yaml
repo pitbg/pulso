@@ -1,0 +1,10 @@
+services:
+  caddy:
+    profiles: [caddy-integrado]
+
+  web:
+    ports:
+      - target: 8000
+        published: "${PULSO_PROXY_PORT:-8080}"
+        host_ip: "${PULSO_PROXY_BIND:-127.0.0.1}"
+        protocol: tcp

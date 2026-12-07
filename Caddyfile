@@ -1,3 +1,11 @@
+{
+	auto_https disable_redirects
+}
+
+http://{$PULSO_DOMAIN} {
+	redir {$PULSO_PUBLIC_URL}{uri} 308
+}
+
 {$PULSO_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy web:8000
