@@ -1,0 +1,65 @@
+{% extends "tickets/base.html" %}
+{% load ticket_format %}
+{% block title %}Tu pedido · {% firstof site_name "Pulso." %}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block content %}
+<div class="shell order-page">
+  <a class="back-link" href="{% url 'home' %}#agenda"><span class="arrow-icon arrow-icon--back" aria-hidden="true"></span> Volver a la agenda</a>
+
+  <section class="order-heading" aria-labelledby="pedido">
+    {% if order.status == "paid" %}
+      <p class="section-label"><span aria-hidden="true"></span>Pedido confirmado</p>
+      <h1 id="pedido">Tus entradas</h1>
+      <p>Enviamos tus entradas a <strong>{{ order.email }}</strong>. También puedes abrirlas desde esta página.</p>
+    {% elif order.status == "pending" %}
+      <h1 id="pedido">Pago pendiente</h1>
+      <p>Las entradas estarán disponibles cuando Stripe confirme el pago.</p>
+      <div class="order-actions">
+        {% if order.checkout_url %}
+          <a class="button button--primary" href="{{ order.checkout_url }}">Ir al pago <span class="arrow-icon arrow-icon--diagonal" aria-hidden="true"></span></a>
+        {% endif %}
+        <a class="button button--secondary" href="{% url 'order' order.public_code %}">Actualizar estado</a>
+      </div>
+    {% elif order.status == "refund_pending" %}
+      <h1 id="pedido">Reembolso en curso</h1>
+      <p>El reembolso de tu pedido está siendo procesado.</p>
+    {% elif order.status == "refunded" %}
+      <h1 id="pedido">{% if order.total_cents %}Pedido reembolsado{% else %}Pedido anulado{% endif %}</h1>
+      <p>Las entradas de este pedido están anuladas.</p>
+    {% else %}
+      <h1 id="pedido">Pedido sin confirmar</h1>
+      <p>La reserva de este pedido se ha cerrado.</p>
+      <a class="button button--primary" href="{% url 'performance' order.performance_id %}">Volver a las entradas <span class="arrow-icon arrow-icon--diagonal" aria-hidden="true"></span></a>
+    {% endif %}
+  </section>
+
+  <div class="order-event">
+    <div>
+      <h2>{{ order.performance.event.title }}</h2>
+      <p>{{ order.performance.starts_at|date:"j E, H:i" }} <span aria-hidden="true">·</span> {{ order.performance.venue }}, {{ order.performance.city }}</p>
+      {% if order.refunded_cents and order.status != "refunded" %}
+        <p>Importe reembolsado {{ order.refunded_cents|euros }}</p>
+      {% endif %}
+    </div>
+    {% if order.total_cents %}<strong>{{ order.total_cents|euros }}</strong>{% endif %}
+  </div>
+
+  {% if tickets %}
+    <div class="issued-tickets">
+      {% for ticket in tickets %}
+        <article class="issued-ticket">
+          <div>
+            <p class="section-label"><span aria-hidden="true"></span>Entrada {{ forloop.counter }}</p>
+            <h2>{{ ticket.order_item.label }}</h2>
+            {% if ticket.checked_in_at %}
+              <p class="availability">Entrada validada</p>
+            {% endif %}
+            <a class="ticket-download" href="{% url 'ticket_qr' ticket.code %}?descargar=1" download>Descargar QR <span class="arrow-icon arrow-icon--down" aria-hidden="true"></span></a>
+          </div>
+          <img src="{% url 'ticket_qr' ticket.code %}" alt="Código QR de la entrada {{ forloop.counter }}" width="152" height="152">
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

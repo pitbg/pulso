@@ -1,0 +1,85 @@
+{% extends 'tickets/base.html' %}
+{% load static %}
+
+{% block title %}Acceso de sala · Pulso{% endblock %}
+
+{% block head %}
+    {% include 'tickets/scanner_head.html' %}
+{% endblock %}
+
+{% block content %}
+<section class="shell scanner-page" data-scanner data-login-url="{% url 'scanner_login' %}">
+    <header class="scanner-heading">
+        <div>
+            <h1>Acceso de sala</h1>
+            <p>Escanea el QR de cada entrada o introduce su código.</p>
+        </div>
+        <form action="{% url 'scanner_logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="scanner-text-button">Cerrar sesión</button>
+        </form>
+    </header>
+
+    {% if performances %}
+    <div class="scanner-field scanner-date-picker">
+        <label for="scanner-performance">Fecha del concierto</label>
+        <select id="scanner-performance" name="performance" form="scanner-validation-form" required>
+            <option value="">Selecciona una fecha</option>
+            {% for performance in performances %}
+            <option value="{{ performance.pk }}">{{ performance.starts_at|date:'j M Y, H:i' }} · {{ performance.event.title }} · {{ performance.city }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="scanner-result" role="status" aria-live="polite" aria-atomic="true" data-result></div>
+    <div class="scanner-layout">
+        <section class="scanner-camera" aria-label="Lector QR">
+            <div class="scanner-viewfinder" data-viewfinder>
+                <video data-video playsinline muted autoplay aria-label="Vista previa de la cámara"></video>
+                <div class="scanner-reticle" aria-hidden="true"></div>
+                <div class="scanner-camera-placeholder" data-camera-placeholder>
+                    <span class="scanner-qr-icon" aria-hidden="true"></span>
+                    <span>Cámara desactivada</span>
+                </div>
+                <span class="scanner-paused" data-paused hidden>Escaneo en pausa</span>
+            </div>
+            <div class="scanner-camera-actions">
+                <button class="button button--primary" type="button" data-start-camera>Activar cámara</button>
+                <button class="button button--primary" type="button" data-next-scan hidden>Escanear otra entrada</button>
+                <button class="button button--secondary" type="button" data-stop-camera hidden>Apagar cámara</button>
+            </div>
+            <p class="scanner-camera-message" aria-live="polite" data-camera-message></p>
+        </section>
+
+        <section class="scanner-form-panel" aria-labelledby="scanner-validation-title">
+            <h2 id="scanner-validation-title">Validar entrada</h2>
+            <form id="scanner-validation-form" method="post" action="{% url 'validate_ticket' %}" data-scan-form>
+                {% csrf_token %}
+                <div class="scanner-field">
+                    <label for="scanner-code">Código de la entrada</label>
+                    <input id="scanner-code" name="code" type="text" placeholder="Pega o escribe el código" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="36" required>
+                </div>
+                <button class="button button--primary scanner-submit" data-submit type="submit">Validar código</button>
+                <noscript><p>Activa JavaScript en el navegador para usar el control de acceso.</p></noscript>
+            </form>
+        </section>
+    </div>
+    {% else %}
+    <section class="scanner-form-panel">
+        <h2>Sin fechas programadas</h2>
+        <p>Las fechas aparecerán aquí cuando estén configuradas en la administración.</p>
+    </section>
+    {% endif %}
+
+    <details class="scanner-install">
+        <summary>Instalar en el móvil</summary>
+        <p>En Android, abre el menú de Chrome y toca «Añadir a pantalla de inicio». En iPhone, abre esta página en Safari, toca «Compartir» y elige «Añadir a pantalla de inicio».</p>
+    </details>
+</section>
+{% endblock %}
+
+{% block scripts %}
+    {% if performances %}
+    <script defer src="{% static 'tickets/scanner/jsQR.js' %}"></script>
+    <script defer src="{% static 'tickets/scanner/scanner.js' %}"></script>
+    {% endif %}
+{% endblock %}

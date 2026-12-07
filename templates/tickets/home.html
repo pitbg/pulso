@@ -1,0 +1,76 @@
+{% extends "tickets/base.html" %}
+{% load ticket_format %}
+
+{% block content %}
+<div class="shell">
+  {% if featured %}
+    <section class="feature" aria-labelledby="destacado">
+      {% if featured.event.image_url %}
+        <img class="feature__image" src="{{ featured.event.image_url }}" alt="" fetchpriority="high">
+      {% endif %}
+      <div class="feature__shade"></div>
+      <div class="feature__content">
+        <p class="feature__eyebrow"><span aria-hidden="true"></span>{{ featured.starts_at|date:"j E"|capfirst }} <b aria-hidden="true">/</b> {{ featured.city }}</p>
+        <h1 id="destacado">{{ featured.event.title }}</h1>
+        {% if featured.event.artist and featured.event.artist != featured.event.title %}
+          <p class="feature__artist">{{ featured.event.artist }} <span aria-hidden="true">·</span> {{ featured.venue }}</p>
+        {% else %}
+          <p class="feature__artist">{{ featured.venue }}</p>
+        {% endif %}
+        <a class="button button--primary feature__cta" href="{% url 'performance' featured.pk %}">Ver entradas <span class="arrow-icon arrow-icon--diagonal" aria-hidden="true"></span></a>
+      </div>
+    </section>
+  {% endif %}
+
+  <section id="agenda" class="agenda" aria-labelledby="agenda-title">
+    <div class="agenda__heading">
+      <div>
+        <h{% if featured %}2{% else %}1{% endif %} id="agenda-title">Próximos conciertos</h{% if featured %}2{% else %}1{% endif %}>
+      </div>
+      {% if cities|length > 1 %}
+        <nav class="city-filters" aria-label="Filtrar conciertos por ciudad">
+          <a href="{% url 'home' %}#agenda"{% if not city %} aria-current="true"{% endif %}>Todos</a>
+          {% for item in cities %}
+            <a href="{% url 'home' %}?ciudad={{ item|urlencode }}#agenda"{% if city == item %} aria-current="true"{% endif %}>{{ item }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+    <div class="event-grid">
+      {% for entry in performances %}
+        {% with show=entry.performance %}
+        <article class="event-card">
+          <a class="event-card__link" href="{% url 'performance' show.pk %}">
+            <div class="event-card__media">
+              {% if show.event.image_url %}
+                <img src="{{ show.event.image_url }}" alt="" width="620" height="372" loading="lazy" decoding="async">
+              {% endif %}
+              <time class="date-tile" datetime="{{ show.starts_at|date:'c' }}">
+                <span>{{ show.starts_at|date:"j" }}</span>
+                <span>{{ show.starts_at|date:"b"|ticket_date }}</span>
+              </time>
+            </div>
+            <div class="event-card__body">
+              <p class="event-card__location">{{ show.city }} <span aria-hidden="true">/</span> {{ show.venue }}</p>
+              <h{% if featured %}3{% else %}2{% endif %}>{{ show.event.title }}</h{% if featured %}3{% else %}2{% endif %}>
+              <div class="event-card__bottom">
+                <span class="event-card__price">
+                  {% if entry.sold_out %}Agotado
+                  {% elif entry.mixed_prices %}Gratis y de pago
+                  {% elif entry.price_cents == 0 %}Gratis
+                  {% elif entry.price_cents != None %}Desde {{ entry.price_cents|euros }}
+                  {% else %}Venta cerrada{% endif %}
+                </span>
+                <span class="event-card__arrow" aria-hidden="true"><span class="arrow-icon arrow-icon--diagonal"></span></span>
+              </div>
+            </div>
+          </a>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <p class="empty-state">Todavía no hay conciertos programados.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

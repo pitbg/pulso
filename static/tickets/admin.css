@@ -1,0 +1,149 @@
+html[data-theme="light"],
+:root {
+    --primary: #2b3026;
+    --secondary: #242820;
+    --accent: #d9ff43;
+    --header-bg: #1c2019;
+    --header-color: #f5f3ed;
+    --header-link-color: #f5f3ed;
+    --breadcrumbs-bg: #34392e;
+    --link-fg: #354e16;
+    --link-hover-color: #202b14;
+    --button-bg: #354e16;
+    --button-hover-bg: #23340e;
+    --default-button-bg: #344a17;
+    --default-button-hover-bg: #23340e;
+    --hairline-color: #dedfd6;
+    --selected-bg: #f0f3e7;
+    --darkened-bg: #f4f3ee;
+}
+
+html[data-theme="dark"] {
+    --link-fg: #d7ed9f;
+    --link-hover-color: #edffd4;
+    --hairline-color: #41443d;
+    --selected-bg: #32372e;
+    --darkened-bg: #232620;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+        --link-fg: #d7ed9f;
+        --link-hover-color: #edffd4;
+        --hairline-color: #41443d;
+        --selected-bg: #32372e;
+        --darkened-bg: #232620;
+    }
+}
+
+#header {
+    min-height: 60px;
+    box-sizing: border-box;
+}
+
+#branding .pulso-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #f5f3ed;
+}
+
+.pulso-brand strong {
+    font-size: 30px;
+    letter-spacing: -0.07em;
+    line-height: 1;
+}
+
+.pulso-brand strong span {
+    color: #d9ff43;
+}
+
+.pulso-brand-label {
+    padding-left: 12px;
+    border-left: 1px solid #606457;
+    color: #d2d7c9;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+
+.object-tools .pulso-object-form {
+    margin: 0;
+}
+
+.object-tools .pulso-object-form button {
+    border: 0;
+    border-radius: 15px;
+    padding: 3px 12px;
+    color: var(--object-tools-fg);
+    background: var(--object-tools-bg);
+    font: inherit;
+    font-size: 11px;
+    line-height: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.object-tools .pulso-object-form button:hover,
+.object-tools .pulso-object-form button:focus-visible {
+    background: var(--object-tools-hover-bg);
+}
+
+.object-tools a.pulso-refund-link {
+    color: #fff;
+    background: #882e31;
+}
+
+.object-tools a.pulso-refund-link:hover,
+.object-tools a.pulso-refund-link:focus-visible {
+    background: #651e22;
+}
+
+.pulso-confirm {
+    max-width: 46rem;
+    padding: 24px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    background: var(--darkened-bg);
+}
+
+.pulso-confirm p {
+    margin: 0 0 18px;
+    font-size: 15px;
+}
+
+.pulso-confirm dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0 0 24px;
+}
+
+.pulso-confirm dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.pulso-confirm form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.pulso-confirm .pulso-action {
+    border: 0;
+    color: #fff;
+    background: #882e31;
+}
+
+.pulso-confirm .pulso-action:hover,
+.pulso-confirm .pulso-action:focus-visible {
+    background: #651e22;
+}
+
+@media (max-width: 500px) {
+    .pulso-brand-label {
+        display: none;
+    }
+}

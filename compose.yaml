@@ -1,0 +1,82 @@
+x-pulso: &pulso
+  image: pulso:local
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    PULSO_DEBUG: "0"
+    PULSO_TRUST_PROXY: "1"
+    SITE_URL: https://${PULSO_DOMAIN:?Configura PULSO_DOMAIN en .env}
+    POSTGRES_HOST: db
+    POSTGRES_DB: pulso
+    POSTGRES_USER: pulso
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pulso
+      POSTGRES_USER: pulso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pulso", "-d", "pulso"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    <<: *pulso
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py collectstatic --noinput
+        exec gunicorn pulso.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --timeout 75
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  tareas:
+    <<: *pulso
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py reconcile_orders
+          sleep 60
+        done
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PULSO_DOMAIN: ${PULSO_DOMAIN:?Configura PULSO_DOMAIN en .env}
+      NO_PROXY: web,localhost,127.0.0.1
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+      - caddy_config:/config
+
+volumes:
+  datos:
+  certificados:
+  caddy_config:

@@ -1,0 +1,21 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+  {% if tickets_url %}<li><a href="{{ tickets_url }}">Ver entradas</a></li>{% endif %}
+  {% if can_resend %}
+    <li>
+      <form class="pulso-object-form" method="post" action="{% url 'admin:tickets_order_resend' original.pk %}">
+        {% csrf_token %}
+        <button type="submit">Reenviar entradas</button>
+      </form>
+    </li>
+  {% endif %}
+  {% if can_refund %}
+    <li>
+      <a class="pulso-refund-link" href="{% url 'admin:tickets_order_refund' original.pk %}">
+        {% if original.total_cents %}Reembolsar pedido{% else %}Cancelar pedido{% endif %}
+      </a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

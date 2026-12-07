@@ -1,0 +1,126 @@
+{% extends "tickets/base.html" %}
+{% load static ticket_format %}
+
+{% block title %}{{ performance.event.title }} · {% firstof site_name "Pulso." %}{% endblock %}
+
+{% block content %}
+<div class="shell event-page">
+  <a class="back-link" href="{% url 'home' %}#agenda"><span class="arrow-icon arrow-icon--back" aria-hidden="true"></span> Todos los conciertos</a>
+
+  <div class="event-layout">
+    <article class="event-overview">
+      <div class="event-overview__media">
+        {% if performance.event.image_url %}
+          <img src="{{ performance.event.image_url }}" alt="" fetchpriority="high">
+        {% endif %}
+        <time class="date-tile" datetime="{{ performance.starts_at|date:'c' }}">
+          <span>{{ performance.starts_at|date:"j" }}</span>
+          <span>{{ performance.starts_at|date:"b"|ticket_date }}</span>
+        </time>
+      </div>
+      <div class="event-overview__details">
+        {% if performance.event.artist and performance.event.artist != performance.event.title %}
+          <p class="section-label"><span aria-hidden="true"></span>{{ performance.event.artist }}</p>
+        {% endif %}
+        <h1>{{ performance.event.title }}</h1>
+        <dl class="event-facts">
+          <div>
+            <dt>Fecha</dt>
+            <dd><time datetime="{{ performance.starts_at|date:'c' }}">{{ performance.starts_at|date:"DATE_FORMAT" }} <span aria-hidden="true">·</span> {{ performance.starts_at|date:"H:i" }}</time></dd>
+          </div>
+          <div>
+            <dt>Lugar</dt>
+            <dd>{{ performance.venue }} <span aria-hidden="true">·</span> {{ performance.city }}</dd>
+          </div>
+        </dl>
+        {% if performance.event.description %}
+          <div class="event-description">{{ performance.event.description|linebreaks }}</div>
+        {% endif %}
+      </div>
+    </article>
+
+    <section class="purchase" aria-labelledby="entradas">
+      <h2 id="entradas">Entradas</h2>
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <p class="message{% if message.tags == 'error' %} message--error{% endif %}" role="alert">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if past %}
+        <p class="availability">Este concierto ya ha pasado.</p>
+      {% elif sold_out %}
+        <p class="availability">Entradas agotadas.</p>
+      {% else %}
+        {% if has_tickets %}
+          <p id="max-entries" class="purchase__hint">Hasta {{ max_tickets }} entradas por pedido.</p>
+        {% endif %}
+        {% if ticket_options %}
+          <form action="{% url 'checkout' performance.pk %}" method="post" class="ticket-form" data-ticket-form data-max="{{ max_tickets }}"{% if has_tickets %} aria-describedby="max-entries"{% endif %}>
+            {% csrf_token %}
+            <div class="ticket-options">
+              {% for option in ticket_options %}
+                {% with ticket_type=option.ticket_type %}
+                  <div class="ticket-option">
+                    <div class="ticket-option__label">
+                      {% if option.maximum %}
+                        <label for="quantity-{{ ticket_type.pk }}">{{ ticket_type.name }}</label>
+                      {% else %}
+                        <strong>{{ ticket_type.name }}</strong>
+                      {% endif %}
+                      <span>{% if ticket_type.price_cents %}{{ ticket_type.price_cents|euros }}{% else %}Gratis{% endif %}</span>
+                    </div>
+                    {% if option.maximum %}
+                      <div class="quantity">
+                        <button class="quantity__control" data-quantity-step="-1" type="button" aria-label="Quitar una entrada de {{ ticket_type.name }}" hidden>−</button>
+                        <input id="quantity-{{ ticket_type.pk }}" type="number" inputmode="numeric" name="quantity_{{ ticket_type.pk }}" min="0" max="{{ option.maximum }}" value="0" data-ticket-quantity data-price="{{ ticket_type.price_cents }}">
+                        <button class="quantity__control" data-quantity-step="1" type="button" aria-label="Añadir una entrada de {{ ticket_type.name }}" hidden>+</button>
+                      </div>
+                    {% else %}
+                      <span class="ticket-option__unavailable">
+                        {% if option.sales_start %}A la venta el <time datetime="{{ option.sales_start|date:'c' }}">{{ option.sales_start|date:"DATE_FORMAT" }}</time>{% else %}No disponible{% endif %}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endwith %}
+              {% endfor %}
+            </div>
+            {% if has_tickets %}
+              <div class="purchase__email">
+                <label for="email">Correo electrónico</label>
+                <input type="email" name="email" id="email" placeholder="tu@correo.es" autocomplete="email" maxlength="254" aria-describedby="email-hint" required>
+                <small id="email-hint">Recibirás aquí tus entradas con código QR.</small>
+              </div>
+              <div class="purchase__total" data-total-row hidden><span>Total</span><output data-total aria-live="polite">0,00 €</output></div>
+              <p class="purchase__error" data-selection-error role="alert" hidden></p>
+              <button class="button button--primary purchase__submit" type="submit">
+                <span data-submit-label>Continuar</span> <span class="arrow-icon" aria-hidden="true"></span>
+              </button>
+            {% endif %}
+          </form>
+        {% else %}
+          <p class="availability">No hay entradas a la venta en este momento.</p>
+        {% endif %}
+      {% endif %}
+    </section>
+    {% if other_dates %}
+      <section class="other-dates" aria-labelledby="otras-fechas">
+        <h2 id="otras-fechas">Otras fechas</h2>
+        <ul>
+          {% for show in other_dates %}
+            <li><a href="{% url 'performance' show.pk %}">
+              <span><time datetime="{{ show.starts_at|date:'c' }}">{{ show.starts_at|date:"DATE_FORMAT" }}</time> <span aria-hidden="true">·</span> {{ show.city }}</span>
+              <span class="arrow-icon arrow-icon--diagonal" aria-hidden="true"></span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'tickets/quantity.js' %}" defer></script>
+{% endblock %}

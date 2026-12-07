@@ -1,0 +1,287 @@
+.scanner-page {
+    max-width: 70rem;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.scanner-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.scanner-heading h1 {
+    margin: 0 0 .6rem;
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    line-height: .96;
+    letter-spacing: -.075em;
+}
+
+.scanner-heading p,
+.scanner-camera-message,
+.scanner-install p {
+    margin: 0;
+    color: var(--muted, #514e48);
+}
+
+.scanner-text-button {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border: 0;
+    padding-inline: 0;
+    background: transparent;
+    color: var(--ink, #151512);
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.scanner-layout {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.scanner-camera,
+.scanner-form-panel {
+    min-width: 0;
+    border: 1px solid var(--line, #d6d1c6);
+    border-radius: .75rem;
+    background: var(--paper, #fcfaf4);
+    padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.scanner-form-panel h2 {
+    margin: 0 0 1.1rem;
+    font-size: 1.45rem;
+    letter-spacing: -.04em;
+}
+
+.scanner-form-panel p {
+    margin: 0;
+}
+
+.scanner-date-picker {
+    max-width: 40rem;
+    margin-bottom: 1.25rem;
+}
+
+.scanner-field {
+    display: grid;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.scanner-field label {
+    font-size: .9rem;
+    font-weight: 680;
+}
+
+.scanner-field input,
+.scanner-field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--line, #d6d1c6);
+    border-radius: .35rem;
+    background: var(--paper, #fcfaf4);
+    color: var(--ink, #151512);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.scanner-field input:focus,
+.scanner-field select:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.scanner-submit {
+    width: 100%;
+}
+
+.scanner-viewfinder {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: .44rem;
+    background: #171713;
+    color: #f4f1eb;
+}
+
+.scanner-viewfinder video {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+}
+
+.scanner-viewfinder[data-active] video {
+    display: block;
+}
+
+.scanner-reticle {
+    z-index: 1;
+    position: absolute;
+    pointer-events: none;
+    width: 50%;
+    max-width: 15rem;
+    aspect-ratio: 1;
+    color: var(--accent, #d9ff43);
+    opacity: .8;
+    background:
+        linear-gradient(currentColor, currentColor) top left / 1.65rem 2px,
+        linear-gradient(currentColor, currentColor) top left / 2px 1.65rem,
+        linear-gradient(currentColor, currentColor) top right / 1.65rem 2px,
+        linear-gradient(currentColor, currentColor) top right / 2px 1.65rem,
+        linear-gradient(currentColor, currentColor) bottom left / 1.65rem 2px,
+        linear-gradient(currentColor, currentColor) bottom left / 2px 1.65rem,
+        linear-gradient(currentColor, currentColor) bottom right / 1.65rem 2px,
+        linear-gradient(currentColor, currentColor) bottom right / 2px 1.65rem;
+    background-repeat: no-repeat;
+}
+
+.scanner-camera-placeholder {
+    display: grid;
+    gap: .7rem;
+    justify-items: center;
+    position: relative;
+    color: #d3d0c7;
+    font-size: .82rem;
+}
+
+.scanner-qr-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: .2rem;
+    opacity: .82;
+    background:
+        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) top left / 45% 45%,
+        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) top right / 45% 45%,
+        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) bottom left / 45% 45%,
+        conic-gradient(from 90deg, currentColor 25%, #171713 0 50%, currentColor 0 75%, #171713 0) bottom right / 45% 45%;
+    background-repeat: no-repeat;
+}
+
+.scanner-paused {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 1rem;
+    padding: .35rem .7rem;
+    border-radius: .25rem;
+    background: #171713;
+    color: #f4f1eb;
+    font-size: .82rem;
+}
+
+.scanner-camera-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1rem;
+}
+
+.scanner-page [hidden] {
+    display: none !important;
+}
+
+.scanner-camera-message:not(:empty) {
+    margin-top: .75rem;
+    font-size: .92rem;
+}
+
+.scanner-result:not(:empty) {
+    margin-bottom: 1rem;
+    padding: .85rem 1rem;
+    border: 1px solid var(--line, #d6d1c6);
+    border-radius: .4rem;
+    font-size: .92rem;
+    scroll-margin-top: 5rem;
+}
+
+.scanner-result[data-state="accepted"] {
+    border-color: #9eb848;
+    background: #edf7ca;
+    color: #273508;
+}
+
+.scanner-result[data-state="error"] {
+    border-color: #d0a49b;
+    background: #fff0ec;
+    color: #6a2317;
+}
+
+.scanner-result strong {
+    display: block;
+    margin-bottom: .15rem;
+    font-size: 1rem;
+}
+
+.scanner-result ul,
+.scanner-field .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scanner-field .errorlist {
+    color: #6a2317;
+    font-size: .88rem;
+}
+
+.scanner-install {
+    margin-top: 1.5rem;
+    max-width: 38rem;
+    font-size: .9rem;
+}
+
+.scanner-install summary {
+    display: list-item;
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.scanner-install p {
+    margin-top: .5rem;
+}
+
+.scanner-login-page .scanner-form-panel {
+    max-width: 30rem;
+}
+
+@media (display-mode: standalone) {
+    .scanner-install {
+        display: none;
+    }
+}
+
+@media (max-width: 44rem) {
+    .scanner-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .45rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .scanner-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .scanner-camera-actions .button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,15 @@
+.env
+.git
+.agents
+.aws
+.codex
+.venv
+__pycache__
+**/__pycache__
+*.sqlite3
+*.sqlite3-*
+staticfiles
+pulso.zip
+library-files
+scratch
+shared

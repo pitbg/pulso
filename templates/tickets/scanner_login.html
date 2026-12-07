@@ -1,0 +1,37 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Entrar al acceso de sala · Pulso{% endblock %}
+
+{% block head %}
+    {% include 'tickets/scanner_head.html' %}
+{% endblock %}
+
+{% block content %}
+<section class="shell scanner-page scanner-login-page">
+    <header class="scanner-heading">
+        <div>
+            <h1>Acceso de sala</h1>
+            <p>Inicia sesión con tu cuenta de personal de puerta.</p>
+        </div>
+    </header>
+
+    <form class="scanner-form-panel" method="post" action="{% url 'scanner_login' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="scanner-result" data-state="error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="scanner-field">
+            <label for="{{ form.username.id_for_label }}">Usuario</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div class="scanner-field">
+            <label for="{{ form.password.id_for_label }}">Contraseña</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button--primary scanner-submit" type="submit">Iniciar sesión</button>
+    </form>
+</section>
+{% endblock %}

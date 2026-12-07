@@ -1,0 +1,39 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
+    <a href="{% url 'admin:tickets_order_changelist' %}">Pedidos</a> &rsaquo;
+    <a href="{{ detail }}">{{ object.public_code }}</a> &rsaquo; {{ title }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="pulso-confirm">
+    {% if object.total_cents %}
+      <p>Se reembolsarán <strong>{{ remaining }}</strong> por Stripe al medio de pago original y se anularán todas las entradas de este pedido.</p>
+    {% else %}
+      <p>Se anularán todas las entradas de este pedido gratuito.</p>
+    {% endif %}
+    {% if checked_in %}
+      <p>
+        {% if checked_in == 1 %}
+          Ya se ha validado una entrada. Su plaza seguirá contando para el aforo.
+        {% else %}
+          Ya se han validado {{ checked_in }} entradas. Esas plazas seguirán contando para el aforo.
+        {% endif %}
+      </p>
+    {% endif %}
+    <dl>
+      <dt>Evento</dt><dd>{{ object.performance }}</dd>
+      <dt>Correo del pedido</dt><dd>{{ object.email }}</dd>
+    </dl>
+    <form method="post">
+      {% csrf_token %}
+      <button class="button pulso-action" type="submit">
+        {% if object.total_cents %}Confirmar reembolso{% else %}Confirmar cancelación{% endif %}
+      </button>
+      <a href="{{ detail }}">Volver al pedido</a>
+    </form>
+  </div>
+{% endblock %}
