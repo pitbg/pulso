@@ -1,7 +1,7 @@
 {% extends "tickets/base.html" %}
 {% load static ticket_format %}
 
-{% block title %}{{ performance.event.title }} · {% firstof site_name "Pulso." %}{% endblock %}
+{% block title %}{{ performance.event.title }} · {{ brand_name }}{% endblock %}
 
 {% block content %}
 <div class="shell event-page">
@@ -9,18 +9,12 @@
 
   <div class="event-layout">
     <article class="event-overview">
-      <div class="event-overview__media">
-        {% if performance.event.image_url %}
-          <img src="{{ performance.event.image_url }}" alt="" fetchpriority="high">
-        {% endif %}
-        <time class="date-tile" datetime="{{ performance.starts_at|date:'c' }}">
-          <span>{{ performance.starts_at|date:"j" }}</span>
-          <span>{{ performance.starts_at|date:"b"|ticket_date }}</span>
-        </time>
-      </div>
+      {% if performance.event.image_url %}
+        <img class="event-overview__image" src="{{ performance.event.image_url }}" alt="" fetchpriority="high">
+      {% endif %}
       <div class="event-overview__details">
         {% if performance.event.artist and performance.event.artist != performance.event.title %}
-          <p class="section-label"><span aria-hidden="true"></span>{{ performance.event.artist }}</p>
+          <p class="section-label">{{ performance.event.artist }}</p>
         {% endif %}
         <h1>{{ performance.event.title }}</h1>
         <dl class="event-facts">

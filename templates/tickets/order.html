@@ -1,6 +1,6 @@
 {% extends "tickets/base.html" %}
 {% load ticket_format %}
-{% block title %}Tu pedido · {% firstof site_name "Pulso." %}{% endblock %}
+{% block title %}Tu pedido · {{ brand_name }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">{% endblock %}
 {% block content %}
 <div class="shell order-page">
@@ -8,9 +8,9 @@
 
   <section class="order-heading" aria-labelledby="pedido">
     {% if order.status == "paid" %}
-      <p class="section-label"><span aria-hidden="true"></span>Pedido confirmado</p>
+      <p class="section-label">Pedido confirmado</p>
       <h1 id="pedido">Tus entradas</h1>
-      <p>Enviamos tus entradas a <strong>{{ order.email }}</strong>. También puedes abrirlas desde esta página.</p>
+      <p>{% if order.emailed_at %}Entradas enviadas a{% else %}Enviaremos tus entradas a{% endif %} <strong>{{ order.email }}</strong>.</p>
     {% elif order.status == "pending" %}
       <h1 id="pedido">Pago pendiente</h1>
       <p>Las entradas estarán disponibles cuando Stripe confirme el pago.</p>
@@ -49,7 +49,7 @@
       {% for ticket in tickets %}
         <article class="issued-ticket">
           <div>
-            <p class="section-label"><span aria-hidden="true"></span>Entrada {{ forloop.counter }}</p>
+            <p class="section-label">Entrada {{ forloop.counter }}</p>
             <h2>{{ ticket.order_item.label }}</h2>
             {% if ticket.checked_in_at %}
               <p class="availability">Entrada validada</p>

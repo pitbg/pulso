@@ -24,8 +24,8 @@ def home(request):
     if city not in cities:
         city = ""
 
-    featured = upcoming[0] if upcoming else None
-    agenda = upcoming[1:] if not city and len(upcoming) > 1 else upcoming
+    featured = upcoming[0] if upcoming and not city else None
+    agenda = upcoming[1:] if featured else upcoming
     performances = []
     for performance in agenda:
         if city and performance.city != city:

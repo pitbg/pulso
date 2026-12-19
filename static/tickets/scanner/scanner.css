@@ -13,16 +13,15 @@
 
 .scanner-heading h1 {
     margin: 0 0 .6rem;
-    font-size: clamp(2.5rem, 5.6vw, 5rem);
-    line-height: .96;
-    letter-spacing: -.075em;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: -.055em;
 }
 
 .scanner-heading p,
 .scanner-camera-message,
 .scanner-install p {
     margin: 0;
-    color: var(--muted, #514e48);
+    color: var(--muted);
 }
 
 .scanner-text-button {
@@ -32,7 +31,7 @@
     border: 0;
     padding-inline: 0;
     background: transparent;
-    color: var(--ink, #151512);
+    color: var(--ink);
     font: inherit;
     font-size: .88rem;
     font-weight: 650;
@@ -52,10 +51,6 @@
 .scanner-camera,
 .scanner-form-panel {
     min-width: 0;
-    border: 1px solid var(--line, #d6d1c6);
-    border-radius: .75rem;
-    background: var(--paper, #fcfaf4);
-    padding: clamp(1rem, 3vw, 1.75rem);
 }
 
 .scanner-form-panel h2 {
@@ -90,10 +85,10 @@
     width: 100%;
     min-height: 3rem;
     padding: .65rem .8rem;
-    border: 1px solid var(--line, #d6d1c6);
+    border: 1px solid var(--line);
     border-radius: .35rem;
-    background: var(--paper, #fcfaf4);
-    color: var(--ink, #151512);
+    background: var(--paper);
+    color: var(--ink);
     font: inherit;
     font-size: 1rem;
 }
@@ -116,8 +111,8 @@
     position: relative;
     aspect-ratio: 4 / 3;
     border-radius: .44rem;
-    background: #171713;
-    color: #f4f1eb;
+    background: var(--ink);
+    color: var(--background);
 }
 
 .scanner-viewfinder video {
@@ -140,7 +135,7 @@
     width: 50%;
     max-width: 15rem;
     aspect-ratio: 1;
-    color: var(--accent, #d9ff43);
+    color: var(--accent);
     opacity: .8;
     background:
         linear-gradient(currentColor, currentColor) top left / 1.65rem 2px,
@@ -169,10 +164,10 @@
     border-radius: .2rem;
     opacity: .82;
     background:
-        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) top left / 45% 45%,
-        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) top right / 45% 45%,
-        radial-gradient(circle closest-side, #171713 52%, currentColor 56% 68%, #171713 72% 80%, currentColor 84%) bottom left / 45% 45%,
-        conic-gradient(from 90deg, currentColor 25%, #171713 0 50%, currentColor 0 75%, #171713 0) bottom right / 45% 45%;
+        radial-gradient(circle closest-side, var(--ink) 52%, currentColor 56% 68%, var(--ink) 72% 80%, currentColor 84%) top left / 45% 45%,
+        radial-gradient(circle closest-side, var(--ink) 52%, currentColor 56% 68%, var(--ink) 72% 80%, currentColor 84%) top right / 45% 45%,
+        radial-gradient(circle closest-side, var(--ink) 52%, currentColor 56% 68%, var(--ink) 72% 80%, currentColor 84%) bottom left / 45% 45%,
+        conic-gradient(from 90deg, currentColor 25%, var(--ink) 0 50%, currentColor 0 75%, var(--ink) 0) bottom right / 45% 45%;
     background-repeat: no-repeat;
 }
 
@@ -182,8 +177,8 @@
     inset-block-end: 1rem;
     padding: .35rem .7rem;
     border-radius: .25rem;
-    background: #171713;
-    color: #f4f1eb;
+    background: var(--ink);
+    color: var(--background);
     font-size: .82rem;
 }
 
@@ -206,7 +201,7 @@
 .scanner-result:not(:empty) {
     margin-bottom: 1rem;
     padding: .85rem 1rem;
-    border: 1px solid var(--line, #d6d1c6);
+    border: 1px solid var(--line);
     border-radius: .4rem;
     font-size: .92rem;
     scroll-margin-top: 5rem;
@@ -258,8 +253,12 @@
     margin-top: .5rem;
 }
 
-.scanner-login-page .scanner-form-panel {
-    max-width: 30rem;
+.scanner-login-page {
+    max-width: 26rem;
+}
+
+.scanner-login-page .scanner-field {
+    margin-bottom: 1.4rem;
 }
 
 @media (display-mode: standalone) {

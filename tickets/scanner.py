@@ -104,8 +104,8 @@ def scanner_manifest(request):
             "start_url": reverse("scanner"),
             "scope": reverse("scanner"),
             "display": "standalone",
-            "background_color": "#f4f1eb",
-            "theme_color": "#151512",
+            "background_color": "#fcfbf9",
+            "theme_color": "#171715",
             "icons": [
                 {
                     "src": static(f"tickets/scanner/icon-{size}.png"),
